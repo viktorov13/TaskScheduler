@@ -10,16 +10,19 @@ import (
 )
 
 func writeJSON(w http.ResponseWriter, data any) {
+	writeJSONWithStatus(w, http.StatusOK, data)
+}
+
+func writeJSONWithStatus(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(data)
 }
 
 func addTaskHandler(w http.ResponseWriter, r *http.Request) {
-	defer r.Body.Close()
-
 	var task db.Task
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSONWithStatus(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
 
@@ -28,18 +31,18 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	task.Repeat = strings.TrimSpace(task.Repeat)
 
 	if task.Title == "" {
-		writeJSON(w, map[string]string{"error": "title is required"})
+		writeJSONWithStatus(w, http.StatusBadRequest, map[string]string{"error": "title is required"})
 		return
 	}
 
 	if err := checkDate(&task); err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSONWithStatus(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
 
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeJSONWithStatus(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
 

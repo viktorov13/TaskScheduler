@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -23,8 +22,7 @@ type signinResponse struct {
 
 func auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		pass := os.Getenv("TODO_PASSWORD")
-		if pass == "" {
+		if todoPassword == "" {
 			next(w, r)
 			return
 		}
@@ -35,7 +33,7 @@ func auth(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		if !validateToken(cookie.Value, pass) {
+		if !validateToken(cookie.Value, todoPassword) {
 			http.Error(w, "authentication required", http.StatusUnauthorized)
 			return
 		}
@@ -46,32 +44,29 @@ func auth(next http.HandlerFunc) http.HandlerFunc {
 
 func signinHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeJSON(w, signinResponse{Error: "method not allowed"})
+		writeJSONWithStatus(w, http.StatusMethodNotAllowed, signinResponse{Error: "method not allowed"})
 		return
 	}
 
-	pass := os.Getenv("TODO_PASSWORD")
-	if pass == "" {
-		writeJSON(w, signinResponse{Error: "password is not set"})
+	if todoPassword == "" {
+		writeJSONWithStatus(w, http.StatusBadRequest, signinResponse{Error: "password is not set"})
 		return
 	}
-
-	defer r.Body.Close()
 
 	var req signinRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, signinResponse{Error: err.Error()})
+		writeJSONWithStatus(w, http.StatusBadRequest, signinResponse{Error: err.Error()})
 		return
 	}
 
-	if req.Password != pass {
-		writeJSON(w, signinResponse{Error: "invalid password"})
+	if req.Password != todoPassword {
+		writeJSONWithStatus(w, http.StatusBadRequest, signinResponse{Error: "invalid password"})
 		return
 	}
 
-	token, err := makeToken(pass)
+	token, err := makeToken(todoPassword)
 	if err != nil {
-		writeJSON(w, signinResponse{Error: err.Error()})
+		writeJSONWithStatus(w, http.StatusInternalServerError, signinResponse{Error: err.Error()})
 		return
 	}
 

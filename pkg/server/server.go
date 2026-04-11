@@ -18,7 +18,7 @@ func Run() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
+	defer db.DB.Close()
 	api.Init()
 
 	webDir := "web"

@@ -13,6 +13,8 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 	case http.MethodDelete:
 		deleteTaskHandler(w, r)
 	default:
-		writeJSON(w, map[string]string{"error": "method not allowed"})
+		writeJSONWithStatus(w, http.StatusMethodNotAllowed, map[string]string{
+			"error": "method not allowed",
+		})
 	}
 }

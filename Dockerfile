@@ -10,7 +10,7 @@ COPY pkg ./pkg
 
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /out/todo ./main.go
 
-FROM ubuntu:latest
+FROM alpine:latest
 
 WORKDIR /app
 

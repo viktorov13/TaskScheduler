@@ -6,9 +6,11 @@ import (
 	"time"
 )
 
+const tasksLimit = 50
+
 func Tasks(limit int, search string) ([]*Task, error) {
 	if limit <= 0 {
-		limit = 50
+		limit = tasksLimit
 	}
 
 	var (
@@ -33,7 +35,7 @@ func Tasks(limit int, search string) ([]*Task, error) {
 				WHERE date = ?
 				ORDER BY date, id
 				LIMIT ?
-			`, date.Format("20060102"), limit)
+			`, date.Format(dateFormat), limit)
 		} else {
 			pattern := "%" + search + "%"
 			rows, err = DB.Query(`

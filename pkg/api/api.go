@@ -1,10 +1,17 @@
 package api
 
-import "net/http"
+import (
+	"net/http"
+	"os"
+)
 
 const dateFormat = "20060102"
 
+var todoPassword string
+
 func Init() {
+	todoPassword = os.Getenv("TODO_PASSWORD")
+
 	http.HandleFunc("/api/signin", signinHandler)
 	http.HandleFunc("/api/nextdate", nextDateHandler)
 	http.HandleFunc("/api/task", auth(taskHandler))

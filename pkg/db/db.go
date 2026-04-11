@@ -27,6 +27,8 @@ func AddTask(task *Task) (int64, error) {
 
 var DB *sql.DB
 
+const dateFormat = "20060102"
+
 const schema = `
 CREATE TABLE IF NOT EXISTS scheduler (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -2,9 +2,11 @@ package db
 
 import (
 	"database/sql"
-	"fmt"
+	"errors"
 	"strconv"
 )
+
+var ErrTaskNotFound = errors.New("task not found")
 
 func GetTask(id string) (*Task, error) {
 	var task Task
@@ -15,7 +17,7 @@ func GetTask(id string) (*Task, error) {
 		id).Scan(&taskID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, fmt.Errorf("task not found")
+			return nil, ErrTaskNotFound
 		}
 		return nil, err
 	}
@@ -37,7 +39,7 @@ func UpdateTask(task *Task) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("task not found")
+		return ErrTaskNotFound
 	}
 
 	return nil
@@ -54,7 +56,7 @@ func UpdateDate(date, id string) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("task not found")
+		return ErrTaskNotFound
 	}
 
 	return nil
@@ -71,7 +73,7 @@ func DeleteTask(id string) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("task not found")
+		return ErrTaskNotFound
 	}
 
 	return nil
